@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7a80">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Motion Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: two modes (creator, admin). Creator = input + gallery on the left, sticky live preview on the right. Admin = summary tiles, template manager, user table. */
+:root {
+  --bg:#f4f6f8; --surface:#ffffff; --surface2:#eaeef2; --fg:#16202a; --muted:#5b6b7a; --line:#d8e0e7;
+  --accent:#0b7a80; --accent-fg:#ffffff; --accent-soft:#d6eff0;
+  --ok:#1a7f4b; --ok-soft:#dcf3e6; --warn:#a15c00; --bad:#b42318; --bad-soft:#fde8e6;
+  --display:'Baloo Da 2','Hind Siliguri',system-ui,sans-serif;
+  --body:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0f1419; --surface:#171e26; --surface2:#1f2832; --fg:#e8eef4; --muted:#93a4b5; --line:#2b3744;
+    --accent:#3cc4c9; --accent-fg:#06282a; --accent-soft:#12383b;
+    --ok:#4cc38a; --ok-soft:#133224; --warn:#f0b24b; --bad:#ff8a80; --bad-soft:#3a1a18;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#0f1419; --surface:#171e26; --surface2:#1f2832; --fg:#e8eef4; --muted:#93a4b5; --line:#2b3744;
+  --accent:#3cc4c9; --accent-fg:#06282a; --accent-soft:#12383b;
+  --ok:#4cc38a; --ok-soft:#133224; --warn:#f0b24b; --bad:#ff8a80; --bad-soft:#3a1a18;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.6;
+  padding-block: 12px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.25; text-wrap: balance; }
+h2 { font-size: 1.25rem; font-weight: 800; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* top bar */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 6px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 1.35rem; }
+.brand i { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; }
+.brand i::after { content: ""; border-left: 11px solid var(--accent-fg); border-top: 7px solid transparent; border-bottom: 7px solid transparent; margin-left: 3px; }
+.tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 10px; }
+.tabs button { border: 0; background: none; padding: 7px 16px; border-radius: 7px; cursor: pointer; font-weight: 600; color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.note { font-size: .85rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 12px; }
+
+/* shared controls */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.label { font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.field { display: grid; gap: 6px; min-width: 0; }
+textarea, input[type=text], input[type=number], select {
+  width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+}
+textarea { min-height: 120px; resize: vertical; }
+input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); cursor: pointer; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.primary:disabled { opacity: .6; cursor: default; }
+.btn.small { padding: 4px 10px; font-size: .85rem; }
+.btn.danger { color: var(--bad); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.pill { display: inline-block; font-size: .75rem; font-weight: 600; padding: 1px 9px; border-radius: 99px; background: var(--surface2); color: var(--muted); }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.pro { background: var(--accent-soft); color: var(--accent); }
+
+/* creator */
+.create { display: grid; gap: 20px; grid-template-areas: "input" "preview" "gallery"; }
+.create > .a-input { grid-area: input; } .create > .a-preview { grid-area: preview; } .create > .a-gallery { grid-area: gallery; }
+@media (min-width: 900px) {
+  .create { grid-template-columns: minmax(0,1fr) 380px; grid-template-areas: "input preview" "gallery preview"; align-items: start; }
+  .a-preview { position: sticky; top: 16px; }
+}
+.gal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1px solid var(--line); background: var(--bg); border-radius: 99px; padding: 3px 12px; cursor: pointer; font-size: .85rem; }
+.chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+.tpl { border: 2px solid transparent; background: none; padding: 0; text-align: left; cursor: pointer; border-radius: 12px; display: grid; gap: 6px; min-width: 0; }
+.tpl[aria-pressed="true"] { border-color: var(--accent); }
+.tpl .meta { padding: 0 4px 4px; font-size: .85rem; line-height: 1.3; }
+.tpl .meta small { display: block; color: var(--muted); }
+
+/* video stage */
+.stage { aspect-ratio: var(--ar); width: min(100%, var(--w)); container-type: inline-size; position: relative; overflow: hidden; border-radius: 10px; display: grid; place-items: center; text-align: center; margin-inline: auto; }
+.stage .lines { display: grid; gap: 3cqw; padding: 8cqw; }
+.stage p { font-family: var(--display); font-weight: 800; font-size: var(--fs, 7cqw); line-height: 1.3; overflow-wrap: anywhere; }
+.stage .wm { position: absolute; right: 4cqw; bottom: 3cqw; font-size: 3cqw; opacity: .55; font-family: var(--body); }
+.stage.go .a-fade p { animation: k-fade .8s var(--d) both; }
+.stage.go .a-slide p { animation: k-slide .7s var(--d) both; }
+.stage.go .a-zoom p { animation: k-zoom .6s var(--d) both; }
+.stage.go .a-bounce p { animation: k-bounce .8s var(--d) both; }
+.stage.go .a-wipe p { animation: k-wipe .8s var(--d) both; }
+.stage.go .a-blur p { animation: k-blur .9s var(--d) both; }
+@keyframes k-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes k-slide { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
+@keyframes k-zoom { from { opacity: 0; transform: scale(.6) } to { opacity: 1; transform: none } }
+@keyframes k-bounce { 0% { opacity: 0; transform: translateY(-40px) } 60% { opacity: 1; transform: translateY(8px) } 100% { opacity: 1; transform: none } }
+@keyframes k-wipe { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes k-blur { from { opacity: 0; filter: blur(10px) } to { opacity: 1; filter: none } }
+@media (prefers-reduced-motion: reduce) { .stage p { animation: none !important; } }
+
+.pv-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.prog { height: 8px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
+.prog span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s; }
+.status { font-size: .9rem; color: var(--muted); min-height: 1.4em; }
+
+/* admin */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.tile b { display: block; font-family: var(--display); font-size: 1.8rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tile span { font-size: .85rem; color: var(--muted); }
+.two { display: grid; gap: 20px; }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); align-items: start; } }
+.rows { display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.row .sw { width: 44px; }
+.row .info { min-width: 0; line-height: 1.35; }
+.row .info small { color: var(--muted); display: block; }
+.row .acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
+.row.off { opacity: .6; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+.colors { display: flex; gap: 8px; align-items: center; }
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: .8rem; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+td small { color: var(--muted); display: block; }
+td select { width: auto; padding: 4px 8px; }
+.price { display: flex; align-items: center; gap: 8px; }
+.price input { width: 110px; }
+</style>
+
+<style>
+body{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+:root{color-scheme:light dark}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><i></i> Motion Studio</div>
+    <div class="tabs" role="tablist" aria-label="মোড">
+      <button role="tab" id="tab-create" data-act="view" data-val="create" aria-selected="true">ভিডিও বানান</button>
+      <button role="tab" id="tab-admin" data-act="view" data-val="admin" aria-selected="false">অ্যাডমিন</button>
+    </div>
+  </header>
+  <p class="note">প্রোটোটাইপ: ডিজাইন, ফ্লো আর অ্যাডমিন প্যানেল দেখার জন্য। রেন্ডারিং নকল, ডেটা এই পেজেই থাকে। আসল সংস্করণে লগইন, ডেটাবেস, পেমেন্ট ও ভিডিও রেন্ডারিং সার্ভার লাগবে।</p>
+
+  <!-- CREATOR -->
+  <section id="v-create" class="create">
+    <div class="card a-input">
+      <h2>১. লেখা দিন</h2>
+      <div class="field">
+        <label class="label" for="text">স্ক্রিপ্ট বা বিষয়। প্রতিটি বাক্য আলাদা দৃশ্য হবে</label>
+        <textarea id="text">ঈদ অফারে সব পোশাকে ৩০% ছাড়। শুধু এই সপ্তাহ। অর্ডার করুন আজই।</textarea>
+      </div>
+      <div class="field">
+        <span class="label">ভয়েসের ভাষা</span>
+        <div class="seg" data-seg="lang">
+          <button aria-pressed="true" data-val="bn">বাংলা</button>
+          <button aria-pressed="false" data-val="en">English</button>
+          <button aria-pressed="false" data-val="both">বাংলা + English</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">ভিডিওর মাপ</span>
+        <div class="seg" data-seg="ratio">
+          <button aria-pressed="true" data-val="9:16">৯:১৬ রিল</button>
+          <button aria-pressed="false" data-val="1:1">১:১ পোস্ট</button>
+          <button aria-pressed="false" data-val="16:9">১৬:৯ ইউটিউব</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card a-gallery">
+      <div class="gal-head">
+        <h2>২. ডিজাইন বেছে নিন</h2>
+        <span class="label" id="sel-name"></span>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="gallery"></div>
+    </div>
+
+    <div class="card a-preview">
+      <h2>৩. প্রিভিউ</h2>
+      <div id="preview"></div>
+      <div class="pv-actions">
+        <span class="label" id="pv-info"></span>
+        <button class="btn small" data-act="replay">আবার চালান</button>
+      </div>
+      <button class="btn primary" id="render-btn" data-act="render">ভিডিও তৈরি করুন</button>
+      <div class="prog" aria-hidden="true"><span id="prog"></span></div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="v-admin" hidden style="display:grid;gap:20px">
+    <div class="tiles" id="tiles"></div>
+    <div class="two">
+      <div class="card">
+        <h2>ডিজাইন ম্যানেজ করুন</h2>
+        <div class="rows" id="tpl-rows"></div>
+        <h3>নতুন ডিজাইন যোগ করুন</h3>
+        <div class="form-grid">
+          <div class="field"><label class="label" for="n-name">নাম</label><input type="text" id="n-name" placeholder="যেমন: রাতের আকাশ"></div>
+          <div class="field"><label class="label" for="n-cat">ক্যাটাগরি</label><input type="text" id="n-cat" list="cats" placeholder="যেমন: অফার"><datalist id="cats"></datalist></div>
+          <div class="field"><label class="label" for="n-anim">অ্যানিমেশন</label><select id="n-anim"></select></div>
+          <div class="field"><span class="label">রং: শুরু, শেষ, লেখা</span>
+            <div class="colors"><input type="color" id="n-c1" value="#1e3a8a" aria-label="ব্যাকগ্রাউন্ড শুরু"><input type="color" id="n-c2" value="#0ea5e9" aria-label="ব্যাকগ্রাউন্ড শেষ"><input type="color" id="n-fg" value="#ffffff" aria-label="লেখার রং"></div>
+          </div>
+        </div>
+        <div><button class="btn primary" data-act="add-tpl">ডিজাইন যোগ করুন</button> <span class="status" id="add-msg" role="status"></span></div>
+      </div>
+
+      <div class="card">
+        <h2>প্ল্যান ও দাম</h2>
+        <div class="field">
+          <label class="label" for="price">প্রো লাইসেন্সের দাম (৳)</label>
+          <div class="price"><input type="number" id="price" min="0" step="1" value="999"><span class="label">এক বার কেনা</span></div>
+        </div>
+        <p class="label">আয় = প্রো ইউজার × দাম। নিচের ইউজার তালিকা থেকে প্ল্যান বদলালে আয় বদলাবে।</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>ইউজার <span class="pill">নমুনা তথ্য</span></h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>ইউজার</th><th>প্ল্যান</th><th>ভিডিও</th><th>অবস্থা</th><th></th></tr></thead>
+        <tbody id="users"></tbody>
+      </table></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn = (n) => Number(n).toLocaleString('bn-BD');
+const ANIMS = { fade: 'ফেড', slide: 'স্লাইড', zoom: 'জুম', bounce: 'বাউন্স', wipe: 'ওয়াইপ', blur: 'ব্লার' };
+const RATIOS = {
+  '9:16': { ar: '9/16', w: '240px', fs: '8cqw', label: '৯:১৬' },
+  '1:1':  { ar: '1/1',  w: '320px', fs: '6.5cqw', label: '১:১' },
+  '16:9': { ar: '16/9', w: '480px', fs: '5cqw', label: '১৬:৯' }
+};
+const grad = (a, b) => `linear-gradient(160deg,${a},${b})`;
+
+let templates = [
+  { id: 1, name: 'সোনালি ঘোষণা', cat: 'ব্যবসা', anim: 'zoom', bg: grad('#1b2a49', '#0d1424'), fg: '#f5c542', on: true, uses: 42 },
+  { id: 2, name: 'তাজা সবুজ', cat: 'খাবার', anim: 'slide', bg: grad('#14532d', '#22c55e'), fg: '#ffffff', on: true, uses: 31 },
+  { id: 3, name: 'সন্ধ্যার লাল', cat: 'অফার', anim: 'bounce', bg: grad('#7f1d1d', '#ef4444'), fg: '#ffffff', on: true, uses: 58 },
+  { id: 4, name: 'নীল সাগর', cat: 'টেক', anim: 'wipe', bg: grad('#0c4a6e', '#38bdf8'), fg: '#ffffff', on: true, uses: 19 },
+  { id: 5, name: 'সাদা কাগজ', cat: 'মিনিমাল', anim: 'fade', bg: grad('#ffffff', '#f1f5f9'), fg: '#111827', on: true, uses: 27 },
+  { id: 6, name: 'গোলাপি পোস্টার', cat: 'ফ্যাশন', anim: 'slide', bg: grad('#fbcfe8', '#f472b6'), fg: '#500724', on: true, uses: 36 },
+  { id: 7, name: 'নিয়ন রাত', cat: 'ইউটিউব', anim: 'blur', bg: grad('#1e1b4b', '#6d28d9'), fg: '#67e8f9', on: true, uses: 24 },
+  { id: 8, name: 'মাটির রং', cat: 'উৎসব', anim: 'fade', bg: grad('#78350f', '#d97706'), fg: '#fff7ed', on: true, uses: 45 },
+  { id: 9, name: 'পাঠশালা', cat: 'শিক্ষা', anim: 'wipe', bg: grad('#fef3c7', '#fde68a'), fg: '#1e3a8a', on: true, uses: 14 },
+  { id: 10, name: 'সবুজ ব্যাংক', cat: 'ফিন্যান্স', anim: 'zoom', bg: grad('#052e2b', '#0f766e'), fg: '#ecfeff', on: true, uses: 9 },
+  { id: 11, name: 'কমলা ধামাকা', cat: 'অফার', anim: 'bounce', bg: grad('#9a3412', '#fb923c'), fg: '#ffffff', on: true, uses: 33 },
+  { id: 12, name: 'ধূসর খবর', cat: 'নিউজ', anim: 'slide', bg: grad('#1f2937', '#4b5563'), fg: '#f9fafb', on: false, uses: 6 }
+];
+let nextTplId = 13;
+let users = [
+  { id: 1, name: 'রাকিব হাসান', phone: '01700-000001', plan: 'pro', videos: 18, blocked: false },
+  { id: 2, name: 'সুমাইয়া আক্তার', phone: '01700-000002', plan: 'pro', videos: 11, blocked: false },
+  { id: 3, name: 'তানভীর আহমেদ', phone: '01700-000003', plan: 'free', videos: 3, blocked: false },
+  { id: 4, name: 'নুসরাত জাহান', phone: '01700-000004', plan: 'free', videos: 5, blocked: false },
+  { id: 5, name: 'ফারহান ইসলাম', phone: '01700-000005', plan: 'pro', videos: 27, blocked: false },
+  { id: 6, name: 'মেহেদী হাসান', phone: '01700-000006', plan: 'free', videos: 1, blocked: true },
+  { id: 7, name: 'শারমিন সুলতানা', phone: '01700-000007', plan: 'free', videos: 8, blocked: false },
+  { id: 8, name: 'ইমরান হোসেন', phone: '01700-000008', plan: 'pro', videos: 14, blocked: false }
+];
+const S = { tplId: 3, ratio: '9:16', lang: 'bn', cat: 'সব', price: 999, rendering: false, confirm: null };
+
+const cur = () => templates.find((t) => t.id === S.tplId) || templates.find((t) => t.on);
+const active = () => templates.filter((t) => t.on);
+
+function lines() {
+  const arr = $('#text').value.split(/[।\n.!?]+/).map((s) => s.trim()).filter(Boolean).slice(0, 4)
+    .map((s) => (s.length > 70 ? s.slice(0, 68) + '…' : s));
+  return arr.length ? arr : ['আপনার লেখা এখানে দেখা যাবে'];
+}
+function stage(t, ls, ratio, animate, fs) {
+  const r = RATIOS[ratio];
+  return `<div class="stage${animate ? ' go' : ''}" style="--ar:${r.ar};--w:${r.w};--fs:${fs || r.fs};background:${t.bg};color:${t.fg}">` +
+    `<div class="lines a-${t.anim}">${ls.map((l, i) => `<p style="--d:${(i * 0.7 + 0.2).toFixed(1)}s">${esc(l)}</p>`).join('')}</div>` +
+    `<span class="wm">Motion Studio</span></div>`;
+}
+function thumb(t) {
+  return `<div class="stage" style="--ar:4/5;--w:100%;--fs:11cqw;background:${t.bg};color:${t.fg}"><div class="lines"><p>আপনার লেখা</p></div></div>`;
+}
+
+function renderChips() {
+  const cats = ['সব', ...new Set(active().map((t) => t.cat))];
+  if (!cats.includes(S.cat)) S.cat = 'সব';
+  $('#chips').innerHTML = cats.map((c) => `<button data-act="cat" data-val="${esc(c)}" aria-pressed="${c === S.cat}">${esc(c)}</button>`).join('');
+}
+function renderGallery() {
+  const list = active().filter((t) => S.cat === 'সব' || t.cat === S.cat);
+  $('#gallery').innerHTML = list.map((t) =>
+    `<button class="tpl" data-act="pick" data-val="${t.id}" aria-pressed="${t.id === S.tplId}">${thumb(t)}` +
+    `<span class="meta">${esc(t.name)}<small>${esc(t.cat)} · ${ANIMS[t.anim]}</small></span></button>`).join('') ||
+    '<p class="label">এই ক্যাটাগরিতে এখন কোনো ডিজাইন নেই।</p>';
+  $('#sel-name').textContent = 'নির্বাচিত: ' + cur().name;
+}
+function renderPreview() {
+  const t = cur(), ls = lines();
+  $('#preview').innerHTML = stage(t, ls, S.ratio, true);
+  $('#pv-info').textContent = `${bn(ls.length)} দৃশ্য · প্রায় ${bn(ls.length * 3)} সেকেন্ড · ${RATIOS[S.ratio].label}`;
+}
+
+function renderTiles() {
+  const pro = users.filter((u) => u.plan === 'pro').length;
+  const vids = users.reduce((a, u) => a + u.videos, 0);
+  const t = [
+    ['মোট ইউজার', bn(users.length)], ['প্রো ইউজার', bn(pro)],
+    ['মোট ভিডিও', bn(vids)], ['আয়', '৳' + bn(pro * S.price)]
+  ];
+  $('#tiles').innerHTML = t.map(([l, v]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+}
+function renderTplRows() {
+  $('#tpl-rows').innerHTML = templates.map((t) => {
+    const asking = S.confirm === t.id;
+    return `<div class="row${t.on ? '' : ' off'}"><div class="sw">${thumb(t)}</div>` +
+      `<div class="info">${esc(t.name)}<small>${esc(t.cat)} · ${ANIMS[t.anim]} · ${bn(t.uses)} বার ব্যবহার</small></div>` +
+      `<div class="acts"><button class="btn small" data-act="toggle-tpl" data-val="${t.id}">${t.on ? 'চালু' : 'বন্ধ'}</button>` +
+      `<button class="btn small danger" data-act="del-tpl" data-val="${t.id}">${asking ? 'নিশ্চিত মুছুন' : 'মুছুন'}</button></div></div>`;
+  }).join('');
+  $('#cats').innerHTML = [...new Set(templates.map((t) => t.cat))].map((c) => `<option value="${esc(c)}">`).join('');
+}
+function renderUsers() {
+  $('#users').innerHTML = users.map((u) =>
+    `<tr><td>${esc(u.name)}<small>${esc(u.phone)}</small></td>` +
+    `<td><select data-act="plan" data-val="${u.id}" aria-label="${esc(u.name)}-এর প্ল্যান"><option value="free"${u.plan === 'free' ? ' selected' : ''}>ফ্রি</option><option value="pro"${u.plan === 'pro' ? ' selected' : ''}>প্রো</option></select></td>` +
+    `<td>${bn(u.videos)}</td>` +
+    `<td>${u.blocked ? '<span class="pill bad">ব্লক</span>' : '<span class="pill ok">সক্রিয়</span>'}</td>` +
+    `<td><button class="btn small" data-act="block" data-val="${u.id}">${u.blocked ? 'আনব্লক' : 'ব্লক করুন'}</button></td></tr>`).join('');
+}
+function renderAdmin() { renderTiles(); renderTplRows(); renderUsers(); }
+function renderCreator() { renderChips(); renderGallery(); renderPreview(); }
+
+function setView(v) {
+  const admin = v === 'admin';
+  $('#v-create').hidden = admin;
+  $('#v-admin').hidden = !admin;
+  $('#tab-create').setAttribute('aria-selected', String(!admin));
+  $('#tab-admin').setAttribute('aria-selected', String(admin));
+  if (admin) renderAdmin(); else renderCreator();
+}
+function route() { setView(location.hash === '#admin' ? 'admin' : 'create'); }
+
+function runRender() {
+  if (S.rendering) return;
+  S.rendering = true;
+  const btn = $('#render-btn'), bar = $('#prog'), st = $('#status');
+  const steps = ['লেখা বিশ্লেষণ হচ্ছে', 'দৃশ্য সাজানো হচ্ছে', 'ভয়েস ও মিউজিক যোগ হচ্ছে', 'ভিডিও রেন্ডার হচ্ছে'];
+  btn.disabled = true; bar.style.width = '0'; let i = 0;
+  const tick = () => {
+    if (i < steps.length) { st.textContent = steps[i] + '…'; bar.style.width = ((i + 1) * 22) + '%'; i++; setTimeout(tick, 700); return; }
+    bar.style.width = '100%';
+    st.textContent = 'ডেমো ভিডিও তৈরি হয়েছে। এটা নকল, আসল ফাইল নয়।';
+    cur().uses++; users[0].videos++;
+    btn.disabled = false; S.rendering = false;
+  };
+  tick();
+}
+
+document.addEventListener('click', (e) => {
+  const seg = e.target.closest('[data-seg] button');
+  if (seg) {
+    const k = seg.parentElement.dataset.seg; S[k] = seg.dataset.val;
+    seg.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === seg)));
+    if (k === 'ratio') renderPreview();
+    return;
+  }
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const a = b.dataset.act, v = b.dataset.val;
+  if (a === 'view') { location.hash = v === 'admin' ? 'admin' : 'create'; }
+  else if (a === 'cat') { S.cat = v; renderChips(); renderGallery(); }
+  else if (a === 'pick') { S.tplId = Number(v); renderGallery(); renderPreview(); }
+  else if (a === 'replay') renderPreview();
+  else if (a === 'render') runRender();
+  else if (a === 'toggle-tpl') { const t = templates.find((x) => x.id === Number(v)); t.on = !t.on; if (!cur().on) S.tplId = (active()[0] || t).id; renderTplRows(); }
+  else if (a === 'del-tpl') {
+    const id = Number(v);
+    if (S.confirm !== id) { S.confirm = id; renderTplRows(); return; }
+    templates = templates.filter((x) => x.id !== id); S.confirm = null;
+    if (!templates.length) { templates.push({ id: nextTplId++, name: 'সাদা কাগজ', cat: 'মিনিমাল', anim: 'fade', bg: grad('#ffffff', '#f1f5f9'), fg: '#111827', on: true, uses: 0 }); }
+    if (!templates.some((x) => x.id === S.tplId)) S.tplId = (active()[0] || templates[0]).id;
+    renderTplRows();
+  }
+  else if (a === 'add-tpl') {
+    const name = $('#n-name').value.trim(), cat = $('#n-cat').value.trim() || 'অন্যান্য', msg = $('#add-msg');
+    if (!name) { msg.textContent = 'ডিজাইনের একটা নাম দিন।'; $('#n-name').focus(); return; }
+    templates.push({ id: nextTplId++, name, cat, anim: $('#n-anim').value, bg: grad($('#n-c1').value, $('#n-c2').value), fg: $('#n-fg').value, on: true, uses: 0 });
+    $('#n-name').value = ''; $('#n-cat').value = ''; msg.textContent = `"${name}" যোগ হয়েছে। ভিডিও বানান ট্যাবে দেখা যাবে।`;
+    renderTplRows();
+  }
+  else if (a === 'block') { const u = users.find((x) => x.id === Number(v)); u.blocked = !u.blocked; renderUsers(); }
+});
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.dataset.act === 'plan') { users.find((x) => x.id === Number(el.dataset.val)).plan = el.value; renderTiles(); }
+  if (el.id === 'price') { S.price = Math.max(0, Number(el.value) || 0); renderTiles(); }
+});
+$('#text').addEventListener('input', renderPreview);
+$('#n-anim').innerHTML = Object.entries(ANIMS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+window.addEventListener('hashchange', route);
+route();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
