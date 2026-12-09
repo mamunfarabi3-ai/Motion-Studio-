@@ -158,6 +158,22 @@ img{max-width:100%}
 .auth{max-width:420px;margin:16px auto;width:100%}
 .adm{display:grid;gap:20px}
 </style>
+<style>
+.pro{display:grid;gap:20px;max-width:560px;margin:0 auto;width:100%}
+.pw{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+#cv{display:block;width:100%;height:auto;margin-inline:auto;border-radius:10px;background:var(--surface2)}
+input[type=file]{width:100%;font-size:.85rem}
+.resv{width:100%;max-height:70vh;border-radius:10px;background:#000}
+.dl{display:inline-block;text-decoration:none;text-align:center}
+.feat{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.steps{margin:0;padding-left:1.3em;display:grid;gap:4px;font-size:.9rem}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.row2 b{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.row3 .info{min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.row3 .info small{color:var(--muted);display:block}
+.row3 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -166,22 +182,21 @@ img{max-width:100%}
     <div class="who" id="who" hidden>
       <div class="tabs" role="tablist" aria-label="মোড" id="tabs">
         <button role="tab" id="tab-create" data-act="view" data-val="create" aria-selected="true">ভিডিও বানান</button>
+        <button role="tab" id="tab-pro" data-act="view" data-val="pro" aria-selected="false">প্রো</button>
         <button role="tab" id="tab-admin" data-act="view" data-val="admin" aria-selected="false" hidden>অ্যাডমিন</button>
       </div>
       <button class="btn small" data-act="logout">বের হন</button>
     </div>
   </header>
 
-  <!-- SETUP / LOADING MESSAGE -->
   <section id="v-msg" class="card auth" hidden><h2 id="msg-title"></h2><p id="msg-body"></p></section>
 
-  <!-- AUTH -->
   <section id="v-auth" class="card auth" hidden>
     <h2 id="auth-title">লগইন করুন</h2>
     <form id="auth-form" class="rows" autocomplete="on">
       <div class="field" id="f-name" hidden><label class="label" for="a-name">আপনার নাম</label><input type="text" id="a-name" autocomplete="name"></div>
       <div class="field"><label class="label" for="a-email">ইমেইল</label><input type="text" id="a-email" inputmode="email" autocomplete="email" autocapitalize="none"></div>
-      <div class="field"><label class="label" for="a-pass">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="a-pass" autocomplete="current-password" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px"></div>
+      <div class="field"><label class="label" for="a-pass">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="a-pass" autocomplete="current-password" class="pw"></div>
       <button class="btn primary" id="auth-btn" type="submit">লগইন</button>
       <p class="status" id="auth-msg" role="status"></p>
     </form>
@@ -191,19 +206,11 @@ img{max-width:100%}
   <!-- CREATOR -->
   <section id="v-create" class="create" hidden>
     <div class="card a-input">
-      <h2>১. লেখা দিন</h2>
+      <h2>১. লেখা ও সেটিং</h2>
       <p class="label" id="acct"></p>
       <div class="field">
-        <label class="label" for="text">স্ক্রিপ্ট বা বিষয়। প্রতিটি বাক্য আলাদা দৃশ্য হবে</label>
+        <label class="label" for="text">স্ক্রিপ্ট বা বিষয়। প্রতিটি বাক্য আলাদা দৃশ্য হবে (সর্বোচ্চ ৮টা)</label>
         <textarea id="text">ঈদ অফারে সব পোশাকে ৩০% ছাড়। শুধু এই সপ্তাহ। অর্ডার করুন আজই।</textarea>
-      </div>
-      <div class="field">
-        <span class="label">ভয়েসের ভাষা</span>
-        <div class="seg" data-seg="lang">
-          <button aria-pressed="true" data-val="bn">বাংলা</button>
-          <button aria-pressed="false" data-val="en">English</button>
-          <button aria-pressed="false" data-val="both">বাংলা + English</button>
-        </div>
       </div>
       <div class="field">
         <span class="label">ভিডিওর মাপ</span>
@@ -212,6 +219,38 @@ img{max-width:100%}
           <button aria-pressed="false" data-val="1:1">১:১ পোস্ট</button>
           <button aria-pressed="false" data-val="16:9">১৬:৯ ইউটিউব</button>
         </div>
+      </div>
+      <div class="field">
+        <span class="label">প্রতি দৃশ্য কত সেকেন্ড</span>
+        <div class="seg" data-seg="sec">
+          <button aria-pressed="false" data-val="2">২ সেকেন্ড</button>
+          <button aria-pressed="true" data-val="3">৩ সেকেন্ড</button>
+          <button aria-pressed="false" data-val="4">৪ সেকেন্ড</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">ব্যাকগ্রাউন্ড মিউজিক</span>
+        <div class="seg" data-seg="music">
+          <button aria-pressed="true" data-val="none">নেই</button>
+          <button aria-pressed="false" data-val="calm">শান্ত</button>
+          <button aria-pressed="false" data-val="festive">উৎসব</button>
+          <button aria-pressed="false" data-val="energy">এনার্জি</button>
+        </div>
+        <div><button class="btn small" data-act="listen">মিউজিক শুনুন</button></div>
+      </div>
+      <div class="field">
+        <span class="label">ভয়েস</span>
+        <div class="seg" data-seg="voice">
+          <button aria-pressed="true" data-val="none">ভয়েস ছাড়া</button>
+          <button aria-pressed="false" data-val="mic">মাইকে নিজের ভয়েস</button>
+        </div>
+        <p class="label" id="voice-note">মাইক বেছে নিলে ভিডিও শুরুর ৩ সেকেন্ড আগে গণনা হবে, তারপর ভিডিও চলার সময় আপনি লেখাটা পড়বেন।</p>
+      </div>
+      <div class="field">
+        <span class="label">নিজের ব্র্যান্ড (শুধু প্রো)</span>
+        <input type="text" id="brand-text" placeholder="ব্যবসার নাম, যেমন: রাকিব ফ্যাশন" maxlength="40">
+        <input type="file" id="brand-logo" accept="image/png,image/jpeg,image/webp">
+        <p class="label" id="brand-note"></p>
       </div>
     </div>
 
@@ -225,15 +264,35 @@ img{max-width:100%}
     </div>
 
     <div class="card a-preview">
-      <h2>৩. প্রিভিউ</h2>
-      <div id="preview"></div>
+      <h2>৩. প্রিভিউ ও ভিডিও তৈরি</h2>
+      <canvas id="cv" width="720" height="1280" aria-label="ভিডিও প্রিভিউ"></canvas>
       <div class="pv-actions">
         <span class="label" id="pv-info"></span>
-        <button class="btn small" data-act="replay">আবার চালান</button>
+        <button class="btn small" data-act="replay">▶ চালান</button>
       </div>
       <button class="btn primary" id="render-btn" data-act="render">ভিডিও তৈরি করুন</button>
       <div class="prog" aria-hidden="true"><span id="prog"></span></div>
       <p class="status" id="status" role="status"></p>
+      <div id="result"></div>
+    </div>
+  </section>
+
+  <!-- PRO -->
+  <section id="v-pro" class="pro" hidden>
+    <div class="card">
+      <h2>প্রো লাইসেন্স</h2>
+      <p id="pro-state"></p>
+      <ul class="feat">
+        <li>সীমাহীন ভিডিও, কোনো লিমিট নেই</li>
+        <li>নিজের ব্যবসার নাম ও লোগো ভিডিওতে</li>
+        <li>Motion Studio ওয়াটারমার্ক থাকবে না</li>
+      </ul>
+      <div id="pro-pay" class="rows"></div>
+    </div>
+    <div class="card">
+      <h3>আপনার পেমেন্টের তালিকা</h3>
+      <div class="rows" id="my-pay"></div>
+      <div><button class="btn small" data-act="reload-pay">স্ট্যাটাস রিফ্রেশ করুন</button></div>
     </div>
   </section>
 
@@ -241,6 +300,12 @@ img{max-width:100%}
   <section id="v-admin" class="adm" hidden>
     <div class="tiles" id="tiles"></div>
     <p class="status" id="adm-msg" role="status"></p>
+
+    <div class="card">
+      <h2>পেমেন্ট অনুরোধ</h2>
+      <div class="rows" id="pay-rows"></div>
+    </div>
+
     <div class="two">
       <div class="card">
         <h2>ডিজাইন ম্যানেজ করুন</h2>
@@ -258,7 +323,7 @@ img{max-width:100%}
       </div>
 
       <div class="card">
-        <h2>প্ল্যান ও দাম</h2>
+        <h2>প্ল্যান, দাম ও পেমেন্ট নম্বর</h2>
         <div class="field">
           <label class="label" for="price">প্রো লাইসেন্সের দাম (৳)</label>
           <div class="price"><input type="number" id="price" min="0" step="1" value="999"><button class="btn small" data-act="save-price">সেভ</button></div>
@@ -267,7 +332,10 @@ img{max-width:100%}
           <label class="label" for="limit">ফ্রি ইউজার সর্বোচ্চ কতটা ভিডিও বানাতে পারবে</label>
           <div class="price"><input type="number" id="limit" min="0" step="1" value="5"><button class="btn small" data-act="save-limit">সেভ</button></div>
         </div>
-        <p class="label">আয় = প্রো ইউজার × দাম।</p>
+        <div class="field"><label class="label" for="pay_bkash">বিকাশ নম্বর</label><input type="text" id="pay_bkash" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+        <div class="field"><label class="label" for="pay_nagad">নগদ নম্বর</label><input type="text" id="pay_nagad" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+        <div class="field"><label class="label" for="pay_rocket">রকেট নম্বর</label><input type="text" id="pay_rocket" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+        <div><button class="btn primary" data-act="save-pay">নম্বর সেভ করুন</button></div>
       </div>
     </div>
 
@@ -283,34 +351,33 @@ img{max-width:100%}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-/* Supabase সেটিং: এই দুটো মান আপনার প্রজেক্ট থেকে বসাতে হবে */
 const CFG = { url: 'https://soiumvcipjxtmqemzozy.supabase.co', key: 'sb_publishable__1xzoAE3jmn7sbXhLBx7zA_zynmDjGl' };
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bn = (n) => Number(n).toLocaleString('bn-BD');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ANIMS = { fade: 'ফেড', slide: 'স্লাইড', zoom: 'জুম', bounce: 'বাউন্স', wipe: 'ওয়াইপ', blur: 'ব্লার' };
-const RATIOS = {
-  '9:16': { ar: '9/16', w: '240px', fs: '8cqw', label: '৯:১৬' },
-  '1:1':  { ar: '1/1',  w: '320px', fs: '6.5cqw', label: '১:১' },
-  '16:9': { ar: '16/9', w: '480px', fs: '5cqw', label: '১৬:৯' }
-};
+const SIZES = { '9:16': [720, 1280], '1:1': [720, 720], '16:9': [1280, 720] };
+const RLABEL = { '9:16': '৯:১৬', '1:1': '১:১', '16:9': '১৬:৯' };
+const PREVIEW_W = { '9:16': '260px', '1:1': '340px', '16:9': '100%' };
+const METHODS = { bkash: 'বিকাশ', nagad: 'নগদ', rocket: 'রকেট' };
+const MUSIC = { none: 'নেই', calm: 'শান্ত', festive: 'উৎসব', energy: 'এনার্জি' };
 const grad = (a, b) => `linear-gradient(160deg,${a},${b})`;
 const configured = !String(CFG.url).startsWith('PASTE');
 const sb = (configured && window.supabase) ? window.supabase.createClient(CFG.url, CFG.key) : null;
 
-const S = { user: null, profile: null, templates: [], users: [], price: 999, limit: 5,
-  tplId: null, ratio: '9:16', lang: 'bn', cat: 'সব', authMode: 'login', rendering: false, confirm: null };
+const S = { user: null, profile: null, templates: [], users: [], payments: [], settings: {}, payOk: true,
+  price: 999, limit: 5, tplId: null, ratio: '9:16', sec: 3, music: 'none', voice: 'none',
+  brandText: '', logo: null, cat: 'সব', authMode: 'login', rendering: false, confirm: null, resultUrl: null };
 
 const tplBg = (t) => grad(t.c1, t.c2);
 const active = () => S.templates.filter((t) => t.active);
 const cur = () => S.templates.find((t) => t.id === S.tplId) || active()[0] || S.templates[0];
 const isAdmin = () => !!(S.profile && S.profile.is_admin);
-
+const isPro = () => !!(S.profile && (S.profile.plan === 'pro' || S.profile.is_admin));
 function say(sel, text) { const el = $(sel); if (el) el.textContent = text; }
-function show(id) {
-  ['v-msg', 'v-auth', 'v-create', 'v-admin'].forEach((v) => { $('#' + v).hidden = v !== id; });
-}
+function show(id) { ['v-msg', 'v-auth', 'v-create', 'v-pro', 'v-admin'].forEach((v) => { $('#' + v).hidden = v !== id; }); }
 function errText(e) {
   const m = (e && e.message) || String(e);
   if (/Invalid login/i.test(m)) return 'ইমেইল বা পাসওয়ার্ড ঠিক নয়।';
@@ -318,18 +385,15 @@ function errText(e) {
   if (/Password should be/i.test(m)) return 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
   if (/valid email|invalid format|Unable to validate email/i.test(m)) return 'সঠিক ইমেইল দিন।';
   if (/rate limit/i.test(m)) return 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
+  if (/duplicate key/i.test(m)) return 'এই Transaction ID আগেই জমা দেওয়া হয়েছে।';
   if (/fetch|network/i.test(m)) return 'ইন্টারনেট সংযোগ নেই। সংযোগ দেখে আবার চেষ্টা করুন।';
   return 'সমস্যা হয়েছে: ' + m;
 }
 
-/* ---------- screens ---------- */
-function showMessage(title, body) {
-  $('#who').hidden = true; show('v-msg');
-  $('#msg-title').textContent = title; $('#msg-body').textContent = body;
-}
+/* ================= screens ================= */
+function showMessage(title, body) { $('#who').hidden = true; show('v-msg'); $('#msg-title').textContent = title; $('#msg-body').textContent = body; }
 function showAuth() {
-  S.user = null; S.profile = null;
-  $('#who').hidden = true; show('v-auth');
+  S.user = null; S.profile = null; $('#who').hidden = true; show('v-auth');
   const signup = S.authMode === 'signup';
   $('#auth-title').textContent = signup ? 'নতুন অ্যাকাউন্ট খুলুন' : 'লগইন করুন';
   $('#auth-btn').textContent = signup ? 'অ্যাকাউন্ট খুলুন' : 'লগইন';
@@ -338,20 +402,21 @@ function showAuth() {
   $('#a-pass').autocomplete = signup ? 'new-password' : 'current-password';
 }
 function showApp() {
-  $('#who').hidden = false;
-  $('#tab-admin').hidden = !isAdmin();
+  $('#who').hidden = false; $('#tab-admin').hidden = !isAdmin();
   if (!S.tplId || !S.templates.some((t) => t.id === S.tplId)) S.tplId = (active()[0] || S.templates[0] || {}).id;
   route();
 }
 function route() {
   if (!S.user || !S.profile) return;
-  const admin = location.hash === '#admin' && isAdmin();
-  $('#tab-create').setAttribute('aria-selected', String(!admin));
-  $('#tab-admin').setAttribute('aria-selected', String(admin));
-  if (admin) { show('v-admin'); renderAdmin(); } else { show('v-create'); renderCreator(); }
+  let v = location.hash.replace('#', '');
+  if (v === 'admin' && !isAdmin()) v = 'create';
+  if (v !== 'admin' && v !== 'pro') v = 'create';
+  ['create', 'pro', 'admin'].forEach((k) => $('#tab-' + k).setAttribute('aria-selected', String(k === v)));
+  show('v-' + v);
+  if (v === 'admin') renderAdmin(); else if (v === 'pro') renderPro(); else renderCreator();
 }
 
-/* ---------- data ---------- */
+/* ================= data ================= */
 async function loadAll() {
   showMessage('লোড হচ্ছে…', 'একটু অপেক্ষা করুন।');
   try {
@@ -364,104 +429,335 @@ async function loadAll() {
     if (p.error) throw p.error;
     if (t.error) throw t.error;
     S.profile = p.data; S.templates = t.data || [];
-    (st.data || []).forEach((r) => { if (r.key === 'price') S.price = Number(r.value) || 0; if (r.key === 'free_limit') S.limit = Number(r.value) || 0; });
-    if (S.profile.is_admin) {
-      const u = await sb.from('profiles').select('*').order('created_at');
-      S.users = u.data || [];
-    }
+    S.settings = {}; (st.data || []).forEach((r) => { S.settings[r.key] = r.value; });
+    S.price = Number(S.settings.price) || 0; S.limit = Number(S.settings.free_limit) || 0;
+    if (S.profile.is_admin) { const u = await sb.from('profiles').select('*').order('created_at'); S.users = u.data || []; }
+    await loadPayments();
     showApp();
-  } catch (e) {
-    showMessage('লোড করা যায়নি', errText(e));
-  }
+  } catch (e) { showMessage('লোড করা যায়নি', errText(e)); }
+}
+async function loadPayments() {
+  try {
+    const q = isAdmin() ? sb.from('payments').select('*, profiles(name,email)').order('id', { ascending: false })
+                        : sb.from('payments').select('*').eq('user_id', S.user.id).order('id', { ascending: false });
+    const r = await q;
+    if (r.error) { S.payOk = false; S.payments = []; } else { S.payOk = true; S.payments = r.data || []; }
+  } catch (e) { S.payOk = false; S.payments = []; }
 }
 async function refreshProfile() {
   const p = await sb.from('profiles').select('*').eq('id', S.user.id).single();
   if (p.data) S.profile = p.data;
 }
 
-/* ---------- creator ---------- */
-function lines() {
-  const arr = $('#text').value.split(/[।\n.!?]+/).map((s) => s.trim()).filter(Boolean).slice(0, 4)
-    .map((s) => (s.length > 70 ? s.slice(0, 68) + '…' : s));
+/* ================= video engine ================= */
+const secs = () => Number(S.sec) || 3;
+function scenesFrom(text) {
+  const arr = text.split(/[।\n.!?]+/).map((s) => s.trim()).filter(Boolean).slice(0, 8).map((s) => (s.length > 120 ? s.slice(0, 118) + '…' : s));
   return arr.length ? arr : ['আপনার লেখা এখানে দেখা যাবে'];
 }
-function stage(t, ls, ratio, animate) {
-  const r = RATIOS[ratio];
-  return `<div class="stage${animate ? ' go' : ''}" style="--ar:${r.ar};--w:${r.w};--fs:${r.fs};background:${tplBg(t)};color:${t.fg}">` +
-    `<div class="lines a-${esc(t.anim)}">${ls.map((l, i) => `<p style="--d:${(i * 0.7 + 0.2).toFixed(1)}s">${esc(l)}</p>`).join('')}</div>` +
-    `<span class="wm">Motion Studio</span></div>`;
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeBack = (x) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function wrapText(ctx, text, maxW, size) {
+  ctx.font = `800 ${size}px "Baloo Da 2","Hind Siliguri",sans-serif`;
+  const words = text.split(/\s+/); const lines = []; let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
 }
-function thumb(t) {
-  return `<div class="stage" style="--ar:4/5;--w:100%;--fs:11cqw;background:${tplBg(t)};color:${t.fg}"><div class="lines"><p>আপনার লেখা</p></div></div>`;
+function brandInfo() { return isPro() ? { text: S.brandText.trim(), logo: S.logo } : { text: 'Motion Studio', logo: null }; }
+
+function drawFrame(ctx, w, h, t, scenes, tpl, brand, sec) {
+  const total = scenes.length * sec;
+  t = clamp(t, 0, total - 0.001);
+  const g = ctx.createLinearGradient(w * 0.3, 0, w * 0.7, h);
+  g.addColorStop(0, tpl.c1); g.addColorStop(1, tpl.c2);
+  ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+  const i = Math.floor(t / sec), u = t - i * sec;
+  const p = clamp(u / 0.7), outA = clamp((sec - u) / 0.3);
+  let alpha = 1, dy = 0, sc = 1, clipW = null, blur = 0;
+  switch (tpl.anim) {
+    case 'slide': alpha = easeOut(p); dy = (1 - easeOut(p)) * h * 0.05; break;
+    case 'zoom': alpha = easeOut(p); sc = 0.6 + 0.4 * easeOut(p); break;
+    case 'bounce': alpha = clamp(p * 2); dy = -(1 - easeBack(p)) * h * 0.1 - (1 - p) * h * 0.02; break;
+    case 'wipe': clipW = w * easeOut(p); break;
+    case 'blur': alpha = easeOut(p); blur = (1 - easeOut(p)) * 14; break;
+    default: alpha = easeOut(p);
+  }
+  alpha *= outA;
+
+  let size = Math.round(Math.min(w, h) * 0.092);
+  let lines = wrapText(ctx, scenes[i], w * 0.82, size);
+  while (lines.length * size * 1.35 > h * 0.62 && size > 24) { size -= 4; lines = wrapText(ctx, scenes[i], w * 0.82, size); }
+
+  ctx.save();
+  if (clipW != null) { ctx.beginPath(); ctx.rect(0, 0, clipW, h); ctx.clip(); }
+  ctx.globalAlpha = alpha;
+  if (blur > 0.2) ctx.filter = `blur(${blur.toFixed(1)}px)`;
+  ctx.translate(w / 2, h / 2 + dy); ctx.scale(sc, sc);
+  ctx.fillStyle = tpl.fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `800 ${size}px "Baloo Da 2","Hind Siliguri",sans-serif`;
+  lines.forEach((l, k) => ctx.fillText(l, 0, (k - (lines.length - 1) / 2) * size * 1.35));
+  ctx.restore();
+  ctx.filter = 'none'; ctx.globalAlpha = 1;
+
+  // scene dots
+  if (scenes.length > 1) {
+    const r = Math.max(4, w * 0.008), gap = r * 3.2, x0 = w / 2 - (scenes.length - 1) * gap / 2;
+    scenes.forEach((_, k) => { ctx.globalAlpha = k === i ? 0.95 : 0.3; ctx.fillStyle = tpl.fg; ctx.beginPath(); ctx.arc(x0 + k * gap, h * 0.05, r, 0, 7); ctx.fill(); });
+    ctx.globalAlpha = 1;
+  }
+  // progress bar
+  ctx.globalAlpha = 0.55; ctx.fillStyle = tpl.fg; ctx.fillRect(0, h - Math.max(4, h * 0.006), w * (t / total), Math.max(4, h * 0.006)); ctx.globalAlpha = 1;
+  // brand
+  const m = Math.min(w, h) * 0.04;
+  if (brand.logo && brand.logo.naturalWidth) {
+    const mh = Math.min(w, h) * 0.12, r = brand.logo.naturalWidth / brand.logo.naturalHeight;
+    let lw = mh * r, lh = mh; if (lw > w * 0.3) { lw = w * 0.3; lh = lw / r; }
+    ctx.globalAlpha = 0.95; ctx.drawImage(brand.logo, m, h - m - lh - h * 0.012, lw, lh); ctx.globalAlpha = 1;
+  }
+  if (brand.text) {
+    ctx.globalAlpha = 0.7; ctx.fillStyle = tpl.fg; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+    ctx.font = `600 ${Math.round(Math.min(w, h) * 0.036)}px "Hind Siliguri",sans-serif`;
+    ctx.fillText(brand.text, w - m, h - m - h * 0.012); ctx.globalAlpha = 1;
+  }
 }
+
+/* ---- preview ---- */
+let pvRaf = 0;
+function prepCanvas() {
+  const cv = $('#cv'); const [w, h] = SIZES[S.ratio];
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  cv.style.maxWidth = PREVIEW_W[S.ratio]; return cv;
+}
+function drawStatic() {
+  if (S.rendering) return;
+  const t = cur(); if (!t) return;
+  const cv = prepCanvas(); const scenes = scenesFrom($('#text').value);
+  drawFrame(cv.getContext('2d'), cv.width, cv.height, Math.min(1.1, secs() - 0.2), scenes, t, brandInfo(), secs());
+  say('#pv-info', `${bn(scenes.length)} দৃশ্য · ${bn(scenes.length * secs())} সেকেন্ড · ${RLABEL[S.ratio]}`);
+}
+function playPreview() {
+  if (S.rendering) return;
+  cancelAnimationFrame(pvRaf);
+  const t = cur(); if (!t) return;
+  const cv = prepCanvas(); const ctx = cv.getContext('2d'); const scenes = scenesFrom($('#text').value);
+  const total = scenes.length * secs(), br = brandInfo(), t0 = performance.now();
+  (function f() {
+    const el = (performance.now() - t0) / 1000;
+    if (el >= total) { drawStatic(); return; }
+    drawFrame(ctx, cv.width, cv.height, el, scenes, t, br, secs());
+    pvRaf = requestAnimationFrame(f);
+  })();
+}
+async function loadFonts() {
+  try { await Promise.all([document.fonts.load('800 48px "Baloo Da 2"', 'অআক'), document.fonts.load('600 32px "Hind Siliguri"', 'অআক')]); } catch (e) {}
+  drawStatic();
+}
+
+/* ---- music (WebAudio synth) ---- */
+function scheduleMusic(ac, out, style, dur, vol) {
+  const master = ac.createGain(); master.gain.value = vol; master.connect(out);
+  const T0 = ac.currentTime + 0.1;
+  master.gain.setValueAtTime(vol, T0 + Math.max(0, dur - 1)); master.gain.linearRampToValueAtTime(0.0001, T0 + dur);
+  const note = (f, t, len, type, g) => {
+    if (t >= dur) return;
+    const o = ac.createOscillator(), e = ac.createGain(); o.type = type; o.frequency.value = f;
+    e.gain.setValueAtTime(0.0001, T0 + t); e.gain.exponentialRampToValueAtTime(g, T0 + t + 0.03); e.gain.exponentialRampToValueAtTime(0.0001, T0 + t + len);
+    o.connect(e); e.connect(master); o.start(T0 + t); o.stop(T0 + t + len + 0.05);
+  };
+  const kick = (t) => {
+    const o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(150, T0 + t); o.frequency.exponentialRampToValueAtTime(45, T0 + t + 0.15);
+    e.gain.setValueAtTime(0.9, T0 + t); e.gain.exponentialRampToValueAtTime(0.0001, T0 + t + 0.25);
+    o.connect(e); e.connect(master); o.start(T0 + t); o.stop(T0 + t + 0.3);
+  };
+  let nb = null;
+  const hat = (t) => {
+    if (!nb) { nb = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.08), ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), e = ac.createGain(); s.buffer = nb; f.type = 'highpass'; f.frequency.value = 7000;
+    e.gain.setValueAtTime(0.25, T0 + t); e.gain.exponentialRampToValueAtTime(0.0001, T0 + t + 0.07);
+    s.connect(f); f.connect(e); e.connect(master); s.start(T0 + t);
+  };
+  if (style === 'calm') {
+    const ch = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]];
+    for (let k = 0; k * 3 < dur; k++) ch[k % 4].forEach((f) => note(f, k * 3, 3.4, 'sine', 0.16));
+  } else if (style === 'festive') {
+    const beat = 60 / 112, sc = [392, 440, 523.25, 587.33, 659.25, 587.33, 523.25, 440];
+    for (let k = 0; k * beat / 2 < dur; k++) note(sc[k % sc.length], k * beat / 2, beat * 0.45, 'triangle', 0.22);
+    for (let k = 0; k * beat * 2 < dur; k++) note(k % 2 ? 130.81 : 98, k * beat * 2, beat * 1.8, 'sine', 0.3);
+  } else if (style === 'energy') {
+    const beat = 60 / 124, bs = [55, 55, 73.42, 65.41];
+    for (let k = 0; k * beat < dur; k++) { kick(k * beat); hat(k * beat + beat / 2); note(bs[Math.floor(k / 2) % 4], k * beat, beat * 0.9, 'triangle', 0.35); }
+  }
+}
+function listenMusic() {
+  if (S.music === 'none') { say('#status', 'আগে একটা মিউজিক বেছে নিন।'); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const ac = new AC(); scheduleMusic(ac, ac.destination, S.music, 7, 0.5);
+  say('#status', 'মিউজিক বাজছে…'); setTimeout(() => { ac.close(); say('#status', ''); }, 7500);
+}
+
+/* ---- export ---- */
+function pickMime() {
+  const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  return c.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+}
+function setBusy(b) { S.rendering = b; $('#render-btn').disabled = b; }
+async function runRender() {
+  if (S.rendering) return;
+  const p = S.profile, st = $('#status'), bar = $('#prog');
+  if (p.blocked) { st.textContent = 'আপনার অ্যাকাউন্ট ব্লক করা আছে।'; return; }
+  if (!isPro() && p.videos >= S.limit) { st.textContent = `ফ্রি প্ল্যানের ${bn(S.limit)}টা ভিডিও শেষ। আরও বানাতে "প্রো" ট্যাবে যান।`; return; }
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { st.textContent = 'এই ব্রাউজারে ভিডিও তৈরি চলবে না। Chrome ব্যবহার করুন।'; return; }
+  setBusy(true); cancelAnimationFrame(pvRaf); $('#result').innerHTML = '';
+  if (S.resultUrl) { URL.revokeObjectURL(S.resultUrl); S.resultUrl = null; }
+  let wake = null; try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+  let ac = null, dest = null, mic = null;
+  try {
+    await loadFontsQuiet();
+    const t = cur(), scenes = scenesFrom($('#text').value), sec = secs(), total = scenes.length * sec, br = brandInfo();
+    const cv = prepCanvas(), ctx = cv.getContext('2d');
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const wantMic = S.voice === 'mic', wantMusic = S.music !== 'none';
+    if ((wantMic || wantMusic) && AC) { ac = new AC(); dest = ac.createMediaStreamDestination(); }
+    if (wantMic && ac) {
+      try {
+        mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        const src = ac.createMediaStreamSource(mic), mg = ac.createGain(); mg.gain.value = 1.3; src.connect(mg); mg.connect(dest);
+      } catch (e) { st.textContent = 'মাইক চালু হয়নি, ভয়েস ছাড়া ভিডিও হবে। (ব্রাউজারে মাইকের অনুমতি দিন)'; mic = null; await new Promise((r) => setTimeout(r, 1800)); }
+    }
+    if (mic) { for (let c = 3; c >= 1; c--) { st.textContent = `ভয়েসের জন্য তৈরি হন… ${bn(c)}`; drawFrame(ctx, cv.width, cv.height, 0.9, scenes, t, br, sec); await new Promise((r) => setTimeout(r, 1000)); } }
+    if (wantMusic && ac) scheduleMusic(ac, dest, S.music, total, mic ? 0.25 : 0.5);
+
+    const stream = cv.captureStream(30);
+    if (dest) dest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+    const mime = pickMime();
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 4500000 } : {});
+    const chunks = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise((res) => { rec.onstop = res; });
+    rec.start(300);
+    const t0 = performance.now();
+    await new Promise((res) => {
+      (function tick() {
+        const el = (performance.now() - t0) / 1000;
+        drawFrame(ctx, cv.width, cv.height, Math.min(el, total - 0.01), scenes, t, br, sec);
+        bar.style.width = Math.min(100, el / total * 100) + '%';
+        st.textContent = `ভিডিও তৈরি হচ্ছে… ${bn(Math.min(Math.ceil(el), total))}/${bn(total)} সেকেন্ড। অ্যাপ খোলা রাখুন।`;
+        if (el >= total) { res(); return; }
+        requestAnimationFrame(tick);
+      })();
+    });
+    await new Promise((r) => setTimeout(r, 200));
+    rec.stop(); await stopped;
+    const type = rec.mimeType || mime || 'video/webm';
+    const blob = new Blob(chunks, { type }); const ext = type.includes('mp4') ? 'mp4' : 'webm';
+    if (blob.size < 1000) throw new Error('ভিডিও ফাইল তৈরি হয়নি');
+    S.resultUrl = URL.createObjectURL(blob);
+    const fname = `motion-video.${ext}`;
+    $('#result').innerHTML = `<video controls playsinline src="${S.resultUrl}" class="resv"></video>` +
+      `<div class="pv-actions"><a class="btn primary dl" id="dl" href="${S.resultUrl}" download="${fname}">ডাউনলোড (${ext.toUpperCase()}, ${(blob.size / 1048576).toFixed(1)} MB)</a>` +
+      `<button class="btn" id="share-btn" data-act="share">শেয়ার করুন</button></div>` +
+      (ext === 'webm' ? '<p class="label">এই ফোনে ভিডিও WEBM ফরম্যাটে তৈরি হয়েছে। ফেসবুক বা হোয়াটসঅ্যাপ না নিলে Chrome আপডেট করে আবার চেষ্টা করুন।</p>' : '');
+    S._blob = blob; S._fname = fname;
+    st.textContent = 'ভিডিও তৈরি হয়ে গেছে।';
+    const r = await sb.rpc('count_video', { tpl: S.tplId });
+    if (!r.error) { await refreshProfile(); renderAcct(); }
+  } catch (e) { st.textContent = 'ভিডিও তৈরি করা যায়নি: ' + ((e && e.message) || e); }
+  finally {
+    if (mic) mic.getTracks().forEach((x) => x.stop());
+    if (ac) { try { ac.close(); } catch (e) {} }
+    if (wake) { try { wake.release(); } catch (e) {} }
+    bar.style.width = '0'; setBusy(false); drawStatic();
+  }
+}
+async function loadFontsQuiet() { try { await Promise.all([document.fonts.load('800 48px "Baloo Da 2"', 'অআক'), document.fonts.load('600 32px "Hind Siliguri"', 'অআক')]); } catch (e) {} }
+async function shareVideo() {
+  try {
+    const f = new File([S._blob], S._fname, { type: S._blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Motion Studio ভিডিও' });
+    else say('#status', 'এই ব্রাউজারে সরাসরি শেয়ার চলবে না। ডাউনলোড করে শেয়ার করুন।');
+  } catch (e) {}
+}
+
+/* ================= creator UI ================= */
+function thumb(t) { return `<div class="stage" style="--ar:4/5;--w:100%;--fs:11cqw;background:${tplBg(t)};color:${t.fg}"><div class="lines"><p>আপনার লেখা</p></div></div>`; }
 function renderAcct() {
-  const p = S.profile;
-  const left = Math.max(0, S.limit - p.videos);
-  let t = (p.name || p.email || '') + ' · ' + (p.plan === 'pro' ? 'প্রো প্ল্যান' : `ফ্রি প্ল্যান, আর ${bn(left)}টা ভিডিও বাকি`);
+  const p = S.profile, left = Math.max(0, S.limit - p.videos);
+  let t = (p.name || p.email || '') + ' · ' + (isPro() ? 'প্রো প্ল্যান' : `ফ্রি প্ল্যান, আর ${bn(left)}টা ভিডিও বাকি`);
   if (p.blocked) t = 'এই অ্যাকাউন্ট ব্লক করা আছে।';
   say('#acct', t);
+  const pro = isPro();
+  $('#brand-text').disabled = !pro; $('#brand-logo').disabled = !pro;
+  say('#brand-note', pro ? 'ব্যবসার নাম ও লোগো ভিডিওর নিচে বসবে। ফাঁকা রাখলে কিছু বসবে না।' : 'প্রো প্ল্যানে নিজের নাম ও লোগো বসানো যায়। ফ্রি ভিডিওতে Motion Studio লেখা থাকবে।');
 }
 function renderChips() {
-  const cats = ['সব', ...new Set(active().map((t) => t.cat))];
-  if (!cats.includes(S.cat)) S.cat = 'সব';
+  const cats = ['সব', ...new Set(active().map((t) => t.cat))]; if (!cats.includes(S.cat)) S.cat = 'সব';
   $('#chips').innerHTML = cats.map((c) => `<button data-act="cat" data-val="${esc(c)}" aria-pressed="${c === S.cat}">${esc(c)}</button>`).join('');
 }
 function renderGallery() {
   const list = active().filter((t) => S.cat === 'সব' || t.cat === S.cat);
   $('#gallery').innerHTML = list.map((t) =>
-    `<button class="tpl" data-act="pick" data-val="${t.id}" aria-pressed="${t.id === S.tplId}">${thumb(t)}` +
-    `<span class="meta">${esc(t.name)}<small>${esc(t.cat)} · ${ANIMS[t.anim] || ''}</small></span></button>`).join('') ||
-    '<p class="label">এখন কোনো ডিজাইন নেই।</p>';
+    `<button class="tpl" data-act="pick" data-val="${t.id}" aria-pressed="${t.id === S.tplId}">${thumb(t)}<span class="meta">${esc(t.name)}<small>${esc(t.cat)} · ${ANIMS[t.anim] || ''}</small></span></button>`).join('') || '<p class="label">এখন কোনো ডিজাইন নেই।</p>';
   const c = cur(); say('#sel-name', c ? 'নির্বাচিত: ' + c.name : '');
 }
-function renderPreview() {
-  const t = cur(); if (!t) { $('#preview').innerHTML = ''; return; }
-  const ls = lines();
-  $('#preview').innerHTML = stage(t, ls, S.ratio, true);
-  say('#pv-info', `${bn(ls.length)} দৃশ্য · প্রায় ${bn(ls.length * 3)} সেকেন্ড · ${RATIOS[S.ratio].label}`);
+function renderCreator() {
+  renderAcct(); renderChips(); renderGallery();
+  document.querySelectorAll('[data-seg]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(String(S[g.dataset.seg]) === b.dataset.val))));
+  drawStatic();
 }
-function renderCreator() { renderAcct(); renderChips(); renderGallery(); renderPreview(); }
 
-async function runRender() {
-  if (S.rendering) return;
-  const p = S.profile, st = $('#status');
-  if (p.blocked) { st.textContent = 'আপনার অ্যাকাউন্ট ব্লক করা আছে।'; return; }
-  if (p.plan === 'free' && !p.is_admin && p.videos >= S.limit) {
-    st.textContent = `ফ্রি প্ল্যানের ${bn(S.limit)}টা ভিডিও শেষ। আরও বানাতে প্রো লাইসেন্স (৳${bn(S.price)}) নিন।`; return;
-  }
-  S.rendering = true;
-  const btn = $('#render-btn'), bar = $('#prog');
-  const steps = ['লেখা বিশ্লেষণ হচ্ছে', 'দৃশ্য সাজানো হচ্ছে', 'ভয়েস ও মিউজিক যোগ হচ্ছে', 'ভিডিও রেন্ডার হচ্ছে'];
-  btn.disabled = true; bar.style.width = '0';
-  for (let i = 0; i < steps.length; i++) {
-    st.textContent = steps[i] + '…'; bar.style.width = ((i + 1) * 22) + '%';
-    await new Promise((r) => setTimeout(r, 700));
-  }
-  bar.style.width = '100%';
-  const r = await sb.rpc('count_video', { tpl: S.tplId });
-  if (r.error) { st.textContent = errText(r.error); }
+/* ================= pro / payments ================= */
+const payLabel = { pending: 'যাচাই চলছে', approved: 'অনুমোদিত', rejected: 'বাতিল' };
+const payClass = { pending: '', approved: 'ok', rejected: 'bad' };
+function numbersHtml() {
+  const rows = Object.keys(METHODS).filter((k) => S.settings['pay_' + k]).map((k) =>
+    `<div class="row2"><span>${METHODS[k]} (Send Money)</span><b>${esc(S.settings['pay_' + k])}</b><button class="btn small" data-act="copy" data-val="${esc(S.settings['pay_' + k])}">কপি</button></div>`);
+  return rows.join('');
+}
+function renderPro() {
+  const p = S.profile; const pending = S.payments.some((x) => x.user_id === S.user.id && x.status === 'pending');
+  say('#pro-state', p.is_admin ? 'আপনি অ্যাডমিন, সব সুবিধা চালু আছে।' : p.plan === 'pro' ? 'আপনার প্রো প্ল্যান চালু আছে। ধন্যবাদ!' : `এককালীন ৳${bn(S.price)} দিয়ে প্রো নিন।`);
+  const box = $('#pro-pay');
+  if (isPro()) { box.innerHTML = ''; }
+  else if (!S.payOk) { box.innerHTML = '<p class="label">পেমেন্ট সিস্টেম এখনো চালু হয়নি। অ্যাডমিনের সাথে যোগাযোগ করুন।</p>'; }
   else {
-    await refreshProfile();
-    st.textContent = 'ডেমো ভিডিও তৈরি হয়েছে। এটা নকল, আসল ফাইল নয়।';
-    renderAcct();
+    const nums = numbersHtml();
+    box.innerHTML = (nums || '<p class="label">পেমেন্ট নম্বর এখনো যোগ করা হয়নি। অ্যাডমিনের সাথে যোগাযোগ করুন।</p>') +
+      `<ol class="steps"><li>উপরের নম্বরে ৳${bn(S.price)} Send Money করুন।</li><li>পেমেন্টের Transaction ID আর যে নম্বর থেকে পাঠিয়েছেন সেটা নিচে লিখুন।</li><li>অ্যাডমিন যাচাই করলে আপনার প্রো চালু হবে।</li></ol>` +
+      (pending ? '<p class="status">আপনার একটা পেমেন্ট যাচাই চলছে।</p>' : `
+      <div class="field"><label class="label" for="pm">কিসে পাঠিয়েছেন</label><select id="pm"><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option><option value="rocket">রকেট</option></select></div>
+      <div class="field"><label class="label" for="ps">যে নম্বর থেকে পাঠিয়েছেন</label><input type="text" id="ps" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+      <div class="field"><label class="label" for="pt">Transaction ID</label><input type="text" id="pt" placeholder="যেমন: 9K3L2M1N0P" autocapitalize="characters"></div>
+      <div><button class="btn primary" data-act="submit-pay">পেমেন্ট জমা দিন</button> <span class="status" id="pay-msg" role="status"></span></div>`);
   }
-  btn.disabled = false; S.rendering = false;
+  const mine = S.payments.filter((x) => x.user_id === S.user.id);
+  $('#my-pay').innerHTML = mine.map((x) => `<div class="row2"><span>${METHODS[x.method] || esc(x.method)} · ${esc(x.trx_id)}</span><span class="pill ${payClass[x.status] || ''}">${payLabel[x.status] || esc(x.status)}</span></div>`).join('') || '<p class="label">এখনো কোনো পেমেন্ট জমা দেননি।</p>';
 }
 
-/* ---------- admin ---------- */
+/* ================= admin ================= */
 function renderTiles() {
-  const pro = S.users.filter((u) => u.plan === 'pro').length;
-  const vids = S.users.reduce((a, u) => a + u.videos, 0);
-  const t = [['মোট ইউজার', bn(S.users.length)], ['প্রো ইউজার', bn(pro)], ['মোট ভিডিও', bn(vids)], ['আয়', '৳' + bn(pro * S.price)]];
+  const pro = S.users.filter((u) => u.plan === 'pro').length, vids = S.users.reduce((a, u) => a + u.videos, 0);
+  const pend = S.payments.filter((x) => x.status === 'pending').length;
+  const t = [['মোট ইউজার', bn(S.users.length)], ['প্রো ইউজার', bn(pro)], ['মোট ভিডিও', bn(vids)], ['আয়', '৳' + bn(pro * S.price)], ['অপেক্ষমান পেমেন্ট', bn(pend)]];
   $('#tiles').innerHTML = t.map(([l, v]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+}
+function renderPayRows() {
+  const list = S.payments.slice().sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
+  $('#pay-rows').innerHTML = !S.payOk ? '<p class="label">পেমেন্ট টেবিল তৈরি হয়নি। SQL চালান।</p>' : list.map((x) => {
+    const who = x.profiles ? (x.profiles.name || x.profiles.email) : x.user_id;
+    const acts = x.status === 'pending' ? `<button class="btn small" data-act="pay-ok" data-val="${x.id}">অনুমোদন</button><button class="btn small danger" data-act="pay-no" data-val="${x.id}">বাতিল</button>` : `<span class="pill ${payClass[x.status] || ''}">${payLabel[x.status] || esc(x.status)}</span>`;
+    return `<div class="row3"><div class="info">${esc(who)}<small>${METHODS[x.method] || esc(x.method)} · TrxID: ${esc(x.trx_id)} · ${esc(x.sender || '')} · ৳${bn(x.amount)}</small></div><div class="acts">${acts}</div></div>`;
+  }).join('') || '<p class="label">কোনো পেমেন্ট অনুরোধ নেই।</p>';
 }
 function renderTplRows() {
   $('#tpl-rows').innerHTML = S.templates.map((t) => {
     const asking = S.confirm === t.id;
-    return `<div class="row${t.active ? '' : ' off'}"><div class="sw">${thumb(t)}</div>` +
-      `<div class="info">${esc(t.name)}<small>${esc(t.cat)} · ${ANIMS[t.anim] || ''} · ${bn(t.uses)} বার ব্যবহার</small></div>` +
-      `<div class="acts"><button class="btn small" data-act="toggle-tpl" data-val="${t.id}">${t.active ? 'চালু' : 'বন্ধ'}</button>` +
-      `<button class="btn small danger" data-act="del-tpl" data-val="${t.id}">${asking ? 'নিশ্চিত মুছুন' : 'মুছুন'}</button></div></div>`;
+    return `<div class="row${t.active ? '' : ' off'}"><div class="sw">${thumb(t)}</div><div class="info">${esc(t.name)}<small>${esc(t.cat)} · ${ANIMS[t.anim] || ''} · ${bn(t.uses)} বার ব্যবহার</small></div>` +
+      `<div class="acts"><button class="btn small" data-act="toggle-tpl" data-val="${t.id}">${t.active ? 'চালু' : 'বন্ধ'}</button><button class="btn small danger" data-act="del-tpl" data-val="${t.id}">${asking ? 'নিশ্চিত মুছুন' : 'মুছুন'}</button></div></div>`;
   }).join('');
   $('#cats').innerHTML = [...new Set(S.templates.map((t) => t.cat))].map((c) => `<option value="${esc(c)}">`).join('');
 }
@@ -470,115 +766,109 @@ function renderUsers() {
     const me = u.id === S.user.id;
     return `<tr><td>${esc(u.name || '(নাম নেই)')}${u.is_admin ? ' <span class="pill pro">অ্যাডমিন</span>' : ''}<small>${esc(u.email)}</small></td>` +
       `<td><select data-act="plan" data-val="${u.id}" aria-label="${esc(u.name || u.email)}-এর প্ল্যান"><option value="free"${u.plan === 'free' ? ' selected' : ''}>ফ্রি</option><option value="pro"${u.plan === 'pro' ? ' selected' : ''}>প্রো</option></select></td>` +
-      `<td>${bn(u.videos)}</td>` +
-      `<td>${u.blocked ? '<span class="pill bad">ব্লক</span>' : '<span class="pill ok">সক্রিয়</span>'}</td>` +
+      `<td>${bn(u.videos)}</td><td>${u.blocked ? '<span class="pill bad">ব্লক</span>' : '<span class="pill ok">সক্রিয়</span>'}</td>` +
       `<td>${me ? '' : `<button class="btn small" data-act="block" data-val="${u.id}">${u.blocked ? 'আনব্লক' : 'ব্লক করুন'}</button>`}</td></tr>`;
   }).join('');
 }
 function renderAdmin() {
   $('#price').value = S.price; $('#limit').value = S.limit;
-  renderTiles(); renderTplRows(); renderUsers();
+  ['bkash', 'nagad', 'rocket'].forEach((k) => { $('#pay_' + k).value = S.settings['pay_' + k] || ''; });
+  renderTiles(); renderPayRows(); renderTplRows(); renderUsers();
 }
 async function adminDo(promise, okText) {
-  const r = await promise;
-  if (r.error) { say('#adm-msg', errText(r.error)); return false; }
+  const r = await promise; if (r.error) { say('#adm-msg', errText(r.error)); return false; }
   say('#adm-msg', okText || 'সেভ হয়েছে।'); return true;
 }
 async function reloadTemplates() {
-  const t = await sb.from('templates').select('*').order('id');
-  if (t.data) S.templates = t.data;
+  const t = await sb.from('templates').select('*').order('id'); if (t.data) S.templates = t.data;
   if (!S.templates.some((x) => x.id === S.tplId)) S.tplId = (active()[0] || S.templates[0] || {}).id;
 }
-async function reloadUsers() {
-  const u = await sb.from('profiles').select('*').order('created_at');
-  if (u.data) S.users = u.data;
-}
+async function reloadUsers() { const u = await sb.from('profiles').select('*').order('created_at'); if (u.data) S.users = u.data; }
+async function saveSetting(key, value) { const ok = await adminDo(sb.from('settings').upsert({ key, value: String(value) }), 'সেভ হয়েছে।'); if (ok) S.settings[key] = String(value); return ok; }
 
-/* ---------- events ---------- */
+/* ================= events ================= */
 document.addEventListener('click', async (e) => {
   const seg = e.target.closest('[data-seg] button');
   if (seg) {
     const k = seg.parentElement.dataset.seg; S[k] = seg.dataset.val;
     seg.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === seg)));
-    if (k === 'ratio') renderPreview();
+    if (k === 'ratio' || k === 'sec') drawStatic();
     return;
   }
-  const b = e.target.closest('button[data-act]');
-  if (!b) return;
+  const b = e.target.closest('button[data-act]'); if (!b) return;
   const a = b.dataset.act, v = b.dataset.val;
-  if (a === 'view') { location.hash = v === 'admin' ? 'admin' : 'create'; route(); }
+  if (a === 'view') { location.hash = v; route(); }
   else if (a === 'switch-auth') { S.authMode = S.authMode === 'login' ? 'signup' : 'login'; say('#auth-msg', ''); showAuth(); }
   else if (a === 'logout') { await sb.auth.signOut(); S.authMode = 'login'; showAuth(); }
   else if (a === 'cat') { S.cat = v; renderChips(); renderGallery(); }
-  else if (a === 'pick') { S.tplId = Number(v); renderGallery(); renderPreview(); }
-  else if (a === 'replay') renderPreview();
+  else if (a === 'pick') { S.tplId = Number(v); renderGallery(); drawStatic(); }
+  else if (a === 'replay') playPreview();
+  else if (a === 'listen') listenMusic();
   else if (a === 'render') runRender();
-  else if (a === 'toggle-tpl') {
-    const t = S.templates.find((x) => x.id === Number(v));
-    if (await adminDo(sb.from('templates').update({ active: !t.active }).eq('id', t.id))) { await reloadTemplates(); renderTplRows(); }
+  else if (a === 'share') shareVideo();
+  else if (a === 'copy') { try { await navigator.clipboard.writeText(v); b.textContent = 'কপি হয়েছে'; } catch (err) { b.textContent = v; } }
+  else if (a === 'reload-pay') { await refreshProfile(); await loadPayments(); renderPro(); $('#tab-admin').hidden = !isAdmin(); }
+  else if (a === 'submit-pay') {
+    const trx = $('#pt').value.trim(), sender = $('#ps').value.trim(), msg = $('#pay-msg');
+    if (!trx || !sender) { msg.textContent = 'Transaction ID ও নম্বর দুটোই দিন।'; return; }
+    b.disabled = true;
+    const r = await sb.from('payments').insert({ user_id: S.user.id, method: $('#pm').value, trx_id: trx, sender, amount: S.price });
+    b.disabled = false;
+    if (r.error) { msg.textContent = errText(r.error); return; }
+    await loadPayments(); renderPro();
   }
+  else if (a === 'pay-ok' || a === 'pay-no') {
+    const x = S.payments.find((q) => q.id === Number(v));
+    const ok = await adminDo(sb.from('payments').update({ status: a === 'pay-ok' ? 'approved' : 'rejected' }).eq('id', x.id), a === 'pay-ok' ? 'অনুমোদন হয়েছে, প্রো চালু।' : 'পেমেন্ট বাতিল।');
+    if (ok && a === 'pay-ok') await adminDo(sb.from('profiles').update({ plan: 'pro' }).eq('id', x.user_id), 'অনুমোদন হয়েছে, প্রো চালু।');
+    await loadPayments(); await reloadUsers(); renderAdmin();
+  }
+  else if (a === 'toggle-tpl') { const t = S.templates.find((x) => x.id === Number(v)); if (await adminDo(sb.from('templates').update({ active: !t.active }).eq('id', t.id))) { await reloadTemplates(); renderTplRows(); } }
   else if (a === 'del-tpl') {
-    const id = Number(v);
-    if (S.confirm !== id) { S.confirm = id; renderTplRows(); return; }
-    S.confirm = null;
-    if (await adminDo(sb.from('templates').delete().eq('id', id), 'ডিজাইন মুছে ফেলা হয়েছে।')) { await reloadTemplates(); }
-    renderTplRows();
+    const id = Number(v); if (S.confirm !== id) { S.confirm = id; renderTplRows(); return; }
+    S.confirm = null; if (await adminDo(sb.from('templates').delete().eq('id', id), 'ডিজাইন মুছে ফেলা হয়েছে।')) await reloadTemplates(); renderTplRows();
   }
   else if (a === 'add-tpl') {
     const name = $('#n-name').value.trim(), cat = $('#n-cat').value.trim() || 'অন্যান্য';
     if (!name) { say('#adm-msg', 'ডিজাইনের একটা নাম দিন।'); $('#n-name').focus(); return; }
     const row = { name, cat, anim: $('#n-anim').value, c1: $('#n-c1').value, c2: $('#n-c2').value, fg: $('#n-fg').value };
-    if (await adminDo(sb.from('templates').insert(row), `"${name}" যোগ হয়েছে।`)) {
-      $('#n-name').value = ''; $('#n-cat').value = ''; await reloadTemplates(); renderTplRows();
-    }
+    if (await adminDo(sb.from('templates').insert(row), `"${name}" যোগ হয়েছে।`)) { $('#n-name').value = ''; $('#n-cat').value = ''; await reloadTemplates(); renderTplRows(); }
   }
-  else if (a === 'save-price') {
-    const n = Math.max(0, Number($('#price').value) || 0);
-    if (await adminDo(sb.from('settings').upsert({ key: 'price', value: String(n) }), 'দাম সেভ হয়েছে।')) { S.price = n; renderTiles(); }
-  }
-  else if (a === 'save-limit') {
-    const n = Math.max(0, Math.floor(Number($('#limit').value) || 0));
-    if (await adminDo(sb.from('settings').upsert({ key: 'free_limit', value: String(n) }), 'ফ্রি লিমিট সেভ হয়েছে।')) S.limit = n;
-  }
-  else if (a === 'block') {
-    const u = S.users.find((x) => x.id === v);
-    if (await adminDo(sb.from('profiles').update({ blocked: !u.blocked }).eq('id', v))) { await reloadUsers(); renderUsers(); }
-  }
+  else if (a === 'save-price') { const n = Math.max(0, Number($('#price').value) || 0); if (await saveSetting('price', n)) { S.price = n; renderTiles(); } }
+  else if (a === 'save-limit') { const n = Math.max(0, Math.floor(Number($('#limit').value) || 0)); if (await saveSetting('free_limit', n)) S.limit = n; }
+  else if (a === 'save-pay') { let ok = true; for (const k of ['bkash', 'nagad', 'rocket']) ok = (await saveSetting('pay_' + k, $('#pay_' + k).value.trim())) && ok; if (ok) say('#adm-msg', 'পেমেন্ট নম্বর সেভ হয়েছে।'); }
+  else if (a === 'block') { const u = S.users.find((x) => x.id === v); if (await adminDo(sb.from('profiles').update({ blocked: !u.blocked }).eq('id', v))) { await reloadUsers(); renderUsers(); } }
 });
 document.addEventListener('change', async (e) => {
   const el = e.target;
-  if (el.dataset.act === 'plan') {
-    if (await adminDo(sb.from('profiles').update({ plan: el.value }).eq('id', el.dataset.val))) { await reloadUsers(); renderTiles(); renderUsers(); }
+  if (el.dataset.act === 'plan') { if (await adminDo(sb.from('profiles').update({ plan: el.value }).eq('id', el.dataset.val))) { await reloadUsers(); renderTiles(); renderUsers(); } }
+  if (el.id === 'brand-logo' && el.files && el.files[0]) {
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => { S.logo = im; drawStatic(); }; im.src = fr.result; };
+    fr.readAsDataURL(el.files[0]);
   }
 });
-$('#text').addEventListener('input', renderPreview);
+$('#text').addEventListener('input', drawStatic);
+$('#brand-text').addEventListener('input', (e) => { S.brandText = e.target.value; drawStatic(); });
 $('#n-anim').innerHTML = Object.entries(ANIMS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
 window.addEventListener('hashchange', route);
 
 $('#auth-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const email = $('#a-email').value.trim(), pass = $('#a-pass').value, name = $('#a-name').value.trim();
-  const btn = $('#auth-btn'), msg = $('#auth-msg');
+  const email = $('#a-email').value.trim(), pass = $('#a-pass').value, name = $('#a-name').value.trim(), btn = $('#auth-btn'), msg = $('#auth-msg');
   if (!email || !pass) { msg.textContent = 'ইমেইল ও পাসওয়ার্ড দিন।'; return; }
   btn.disabled = true; msg.textContent = 'অপেক্ষা করুন…';
   try {
     let res;
     if (S.authMode === 'signup') {
-      res = await sb.auth.signUp({ email, password: pass, options: { data: { name } } });
-      if (res.error) throw res.error;
+      res = await sb.auth.signUp({ email, password: pass, options: { data: { name } } }); if (res.error) throw res.error;
       if (!res.data.session) { msg.textContent = 'আপনার ইমেইলে একটা কনফার্মেশন লিংক পাঠানো হয়েছে। লিংকে ট্যাপ করে তারপর লগইন করুন।'; btn.disabled = false; return; }
-    } else {
-      res = await sb.auth.signInWithPassword({ email, password: pass });
-      if (res.error) throw res.error;
-    }
-    S.user = res.data.user; msg.textContent = '';
-    $('#a-pass').value = '';
-    await loadAll();
+    } else { res = await sb.auth.signInWithPassword({ email, password: pass }); if (res.error) throw res.error; }
+    S.user = res.data.user; msg.textContent = ''; $('#a-pass').value = ''; await loadAll();
   } catch (err) { msg.textContent = errText(err); }
   btn.disabled = false;
 });
 
-/* ---------- start ---------- */
 (async function boot() {
   if (!configured) { showMessage('সেটআপ বাকি', 'Supabase-এর URL ও key এখনো বসানো হয়নি।'); return; }
   if (!sb) { showMessage('ইন্টারনেট দরকার', 'লগইন করতে ইন্টারনেট সংযোগ লাগবে। সংযোগ চালু করে পেজটা রিফ্রেশ করুন।'); return; }
@@ -587,6 +877,7 @@ $('#auth-form').addEventListener('submit', async (e) => {
     const { data } = await sb.auth.getSession();
     if (data.session) { S.user = data.session.user; await loadAll(); } else showAuth();
   } catch (err) { showMessage('সংযোগ হয়নি', errText(err)); }
+  loadFonts();
 })();
 </script>
 <script>
