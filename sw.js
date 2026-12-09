@@ -1,5 +1,5 @@
 // Offline cache: app files first, Google Fonts cached as they are used.
-const CACHE = 'motion-studio-v1';
+const CACHE = 'motion-studio-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
